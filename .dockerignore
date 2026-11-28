@@ -1,11 +1,9 @@
-__pycache__/
-*.pyc
-.venv/
-venv/
-.env
+vendor/
 .git/
-.gitignore
-.dockerignore
+.github/
+.env
+.idea/
+.vscode/
 Dockerfile
 docker-compose.yml
 README.md

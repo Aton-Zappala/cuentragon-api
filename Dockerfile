@@ -1,15 +1,24 @@
-FROM python:3.12-slim
+FROM php:8.3-apache
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git unzip \
+    && rm -rf /var/lib/apt/lists/* \
+    && a2enmod rewrite
 
-WORKDIR /code
+ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
+    && printf '<Directory ${APACHE_DOCUMENT_ROOT}>\n    AllowOverride All\n</Directory>\n' > /etc/apache2/conf-available/app.conf \
+    && a2enconf app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-COPY app ./app
+WORKDIR /var/www/html
 
-EXPOSE 8000
+COPY composer.json composer.lock* ./
+RUN composer install --no-interaction --no-scripts --no-autoloader
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+COPY public ./public
+COPY src ./src
+RUN composer dump-autoload --optimize
+
+EXPOSE 80

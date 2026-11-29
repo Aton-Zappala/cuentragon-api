@@ -21,10 +21,12 @@ Antes de levantar, crea `.env` a partir de `.env.example` con los datos de MySQL
 ## Endpoints
 
 - `GET /test`
-- `POST /add_level`: body JSON `{"name": "Nivel 1", "course": 1}` → `201 {"status":"ok","levelID":123}`. Devuelve `400` si faltan parámetros o no son válidos.
+- `POST /add_level`: body JSON `{"name": "Nivel 1", "course": 4}` (`course`: entero del 1 al 6) → `201 {"status":"ok","levelID":123}`. Devuelve `400` si faltan parámetros o no son válidos.
+
+- `POST /update_level`: body JSON `{"levelID": 123, "name": "Nivel 1b", "course": 5}`. `levelID` es obligatorio; `name` y `course` son opcionales pero debe venir al menos uno. → `200 {"status":"ok","levelID":123}`, `400` si los parámetros no son válidos, `404` si el `levelID` no existe.
 
 ```bash
-curl -X POST http://localhost:8001/add_level -H "Content-Type: application/json" -d '{"name":"Nivel 1","course":1}'
+curl -X POST http://localhost:8001/add_level -H "Content-Type: application/json" -d '{"name":"Nivel 1","course":4}'
 ```
 
 `public/` y `src/` se montan como volumen, así que los cambios se ven al recargar sin reconstruir la imagen.

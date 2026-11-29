@@ -25,6 +25,9 @@ final class Database
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => false,
+                // rowCount() en UPDATE devuelve filas encontradas, no solo las modificadas
+                // (si los valores no cambian, MySQL devolvería 0 aunque el registro exista).
+                PDO::MYSQL_ATTR_FOUND_ROWS => true,
             ]);
         }
 

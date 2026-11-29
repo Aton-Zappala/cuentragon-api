@@ -12,20 +12,21 @@ use RuntimeException;
 
 final class AddLevelAction
 {
+    use JsonActionTrait;
+
     public function __invoke(Request $request, Response $response): Response
     {
-        $data = json_decode((string) $request->getBody(), true);
-        if (!is_array($data)) {
-            $data = (array) ($request->getParsedBody() ?? []);
-        }
+        $data = $this->body($request);
 
         $name = trim((string) ($data['name'] ?? ''));
-        $course = filter_var($data['course'] ?? null, FILTER_VALIDATE_INT);
+        $course = filter_var($data['course'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => 6],
+        ]);
 
         if ($name === '' || $course === false) {
             return $this->json($response, [
                 'status' => 'error',
-                'message' => 'Parámetros inválidos: se requiere "name" (texto) y "course" (entero).',
+                'message' => 'Parámetros inválidos: se requiere "name" (texto) y "course" (entero del 1 al 6).',
             ], 400);
         }
 
@@ -47,14 +48,5 @@ final class AddLevelAction
             'status' => 'ok',
             'levelID' => $levelId,
         ], 201);
-    }
-
-    private function json(Response $response, array $payload, int $status): Response
-    {
-        $response->getBody()->write(json_encode($payload, JSON_UNESCAPED_UNICODE));
-
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus($status);
     }
 }

@@ -25,6 +25,8 @@ Antes de levantar, crea `.env` a partir de `.env.example` con los datos de MySQL
 
 - `POST /update_level`: body JSON `{"levelID": 123, "name": "Nivel 1b", "course": 5}`. `levelID` es obligatorio; `name` y `course` son opcionales pero debe venir al menos uno. → `200 {"status":"ok","levelID":123}`, `400` si los parámetros no son válidos, `404` si el `levelID` no existe.
 
+- `GET /get_levels`: lista todos los niveles ordenados por `levelID` → `200 {"status":"ok","levels":[{"levelID":1,"name":"Nivel 1","course":4}, ...]}` (lista vacía si no hay registros).
+
 ```bash
 curl -X POST http://localhost:8001/add_level -H "Content-Type: application/json" -d '{"name":"Nivel 1","course":4}'
 ```

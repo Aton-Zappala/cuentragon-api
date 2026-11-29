@@ -16,6 +16,17 @@ docker compose up --build
 
 - Endpoint de test: http://localhost:8001/test
 
+Antes de levantar, crea `.env` a partir de `.env.example` con los datos de MySQL (el fichero está en `.gitignore`).
+
+## Endpoints
+
+- `GET /test`
+- `POST /add_level`: body JSON `{"name": "Nivel 1", "course": 1}` → `201 {"status":"ok","levelID":123}`. Devuelve `400` si faltan parámetros o no son válidos.
+
+```bash
+curl -X POST http://localhost:8001/add_level -H "Content-Type: application/json" -d '{"name":"Nivel 1","course":1}'
+```
+
 `public/` y `src/` se montan como volumen, así que los cambios se ven al recargar sin reconstruir la imagen.
 Si se añaden dependencias en `composer.json`, hay que reconstruir: `docker compose up --build`.
 
@@ -34,3 +45,4 @@ docker compose up --build
 
 - La raíz del dominio/subdominio debe apuntar a la carpeta `public/`.
 - `vendor/` no se versiona: hay que ejecutar `composer install --no-dev` antes de subir.
+- `.env` no se despliega desde CI: súbelo a mano a la raíz del proyecto en el servidor (junto a `composer.json`, **fuera** de `public/`, para que no sea accesible por web).

@@ -16,7 +16,13 @@ docker compose up --build
 
 - Endpoint de test: http://localhost:8001/test
 
-Antes de levantar, crea `.env` a partir de `.env.example` con los datos de MySQL (el fichero está en `.gitignore`).
+Antes de levantar, crea `.env` a partir de `.env.example` con los datos de MySQL y SMTP (el fichero está en `.gitignore`).
+
+## Base de datos
+
+No hay migraciones: los scripts de `database/` se ejecutan a mano en MySQL.
+
+- `database/users.sql`: tabla `users`.
 
 ## Endpoints
 
@@ -26,6 +32,8 @@ Antes de levantar, crea `.env` a partir de `.env.example` con los datos de MySQL
 - `POST /update_level`: body JSON `{"levelID": 123, "name": "Nivel 1b", "course": 5}`. `levelID` es obligatorio; `name` y `course` son opcionales pero debe venir al menos uno. → `200 {"status":"ok","levelID":123}`, `400` si los parámetros no son válidos, `404` si el `levelID` no existe.
 
 - `GET /get_levels`: lista todos los niveles ordenados por `levelID` → `200 {"status":"ok","levels":[{"levelID":1,"name":"Nivel 1","course":4}, ...]}` (lista vacía si no hay registros).
+
+- `POST /add_user`: body JSON `{"name": "Ana", "surname": "Pérez", "email": "ana@example.com"}` → `201 {"status":"ok","userID":1}`. El usuario no elige contraseña: se genera una temporal numérica de 8 dígitos, válida 5 minutos, y se envía al email registrado (no se devuelve en la respuesta). `400` si los parámetros no son válidos, `409` si el email ya está registrado, `500` si falla la base de datos o el envío del email (en ese caso el usuario no se crea).
 
 ```bash
 curl -X POST http://localhost:8001/add_level -H "Content-Type: application/json" -d '{"name":"Nivel 1","course":4}'

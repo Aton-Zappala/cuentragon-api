@@ -65,7 +65,7 @@ final class BookSearch
             }
         }
 
-        return array_slice(array_values($books), 0, $limit);
+        return array_map($this->resolveCover(...), array_slice(array_values($books), 0, $limit));
     }
 
     /** Completa los campos vacíos del primer libro con los del segundo. */
@@ -77,6 +77,15 @@ final class BookSearch
             }
         }
         $book['sources'] = array_values(array_unique([...$book['sources'], ...$other['sources']]));
+
+        return $book;
+    }
+
+    /** Sin portada propia en ninguna fuente, usa la de otra edición. */
+    private function resolveCover(array $book): array
+    {
+        $book['coverUrl'] ??= $book['fallbackCoverUrl'];
+        unset($book['fallbackCoverUrl']);
 
         return $book;
     }

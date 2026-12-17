@@ -51,6 +51,7 @@ final class SearchBooksActionTest extends ApiTestCase
 
         $data = self::assertJsonResponse(200, $this->search(new FakeBookSource([$book]), ['title' => 'cien años']));
 
+        unset($book['fallbackCoverUrl']);
         self::assertSame(['status' => 'ok', 'total' => 1, 'books' => [$book]], $data);
     }
 

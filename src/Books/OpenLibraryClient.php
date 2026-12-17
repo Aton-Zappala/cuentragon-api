@@ -56,7 +56,6 @@ final class OpenLibraryClient implements BookSource
         $isbn13 = in_array($requestedIsbn, $isbns, true) ? $requestedIsbn : ($isbns[0] ?? null);
 
         $language = $edition['language'][0] ?? null;
-        $coverId = $edition['cover_i'] ?? $work['cover_i'] ?? null;
 
         return [
             'title' => $edition['title'] ?? $work['title'] ?? null,
@@ -70,8 +69,14 @@ final class OpenLibraryClient implements BookSource
             'language' => self::LANGUAGES[$language] ?? $language,
             'description' => null,
             'categories' => array_slice($work['subject'] ?? [], 0, self::MAX_CATEGORIES),
-            'coverUrl' => $coverId !== null ? "https://covers.openlibrary.org/b/id/{$coverId}-L.jpg" : null,
+            'coverUrl' => self::coverUrl($edition['cover_i'] ?? null),
+            'fallbackCoverUrl' => self::coverUrl($work['cover_i'] ?? null),
             'sources' => ['openlibrary'],
         ];
+    }
+
+    private static function coverUrl(?int $coverId): ?string
+    {
+        return $coverId !== null ? "https://covers.openlibrary.org/b/id/{$coverId}-L.jpg" : null;
     }
 }

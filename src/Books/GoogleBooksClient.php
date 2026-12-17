@@ -60,7 +60,10 @@ final class GoogleBooksClient implements BookSource
             'language' => $info['language'] ?? null,
             'description' => $info['description'] ?? null,
             'categories' => $info['categories'] ?? [],
+            // Es una miniatura, pero los tamaños mayores ("zoom") a veces devuelven una imagen de
+            // "no disponible" o una página en blanco en lugar de la portada.
             'coverUrl' => $cover !== null ? preg_replace('#^http://#', 'https://', $cover) : null,
+            'fallbackCoverUrl' => null,
             'sources' => ['google'],
         ];
     }

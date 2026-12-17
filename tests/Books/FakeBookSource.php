@@ -30,7 +30,7 @@ final class FakeBookSource implements BookSource
         return $fields + [
             'title' => null, 'authors' => [], 'isbn10' => null, 'isbn13' => null, 'publisher' => null,
             'publishedDate' => null, 'pages' => null, 'language' => null, 'description' => null,
-            'categories' => [], 'coverUrl' => null, 'sources' => [],
+            'categories' => [], 'coverUrl' => null, 'fallbackCoverUrl' => null, 'sources' => [],
         ];
     }
 }

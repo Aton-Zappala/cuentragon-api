@@ -46,6 +46,24 @@ final class BookSearchTest extends TestCase
         self::assertSame([self::ISBN], array_column($books, 'isbn13'));
     }
 
+    public function testLaPortadaDelLibroTienePrioridadSobreLaDeOtraEdicion(): void
+    {
+        $books = $this->search([
+            [['isbn13' => self::ISBN, 'fallbackCoverUrl' => 'otra-edicion.jpg']],
+            [['isbn13' => self::ISBN, 'coverUrl' => 'propia.jpg']],
+        ], self::ISBN);
+
+        self::assertSame('propia.jpg', $books[0]['coverUrl']);
+    }
+
+    public function testUsaLaPortadaDeOtraEdicionSiNoHayOtra(): void
+    {
+        $books = $this->search([[['title' => 'A', 'fallbackCoverUrl' => 'otra-edicion.jpg'], ['title' => 'B']], []]);
+
+        self::assertSame(['otra-edicion.jpg', null], array_column($books, 'coverUrl'));
+        self::assertArrayNotHasKey('fallbackCoverUrl', $books[0]);
+    }
+
     public function testNoUneLibrosSinIsbn(): void
     {
         self::assertCount(2, $this->search([[['title' => 'Igual']], [['title' => 'Igual']]]));

@@ -42,6 +42,7 @@ final class GoogleBooksClientTest extends TestCase
             'description' => 'Sinopsis',
             'categories' => ['Fantasy'],
             'coverUrl' => 'https://books.google.com/portada?id=1',
+            'fallbackCoverUrl' => null,
             'sources' => ['google'],
         ]], $books);
     }

@@ -43,6 +43,7 @@ final class OpenLibraryClientTest extends TestCase
             'description' => null,
             'categories' => ['Monstruos'],
             'coverUrl' => 'https://covers.openlibrary.org/b/id/2-L.jpg',
+            'fallbackCoverUrl' => 'https://covers.openlibrary.org/b/id/1-L.jpg',
             'sources' => ['openlibrary'],
         ]], $books);
     }
@@ -52,7 +53,8 @@ final class OpenLibraryClientTest extends TestCase
         $book = $this->searchOne(['title' => 'Obra', 'cover_i' => 1, 'editions' => ['docs' => []]]);
 
         self::assertSame('Obra', $book['title']);
-        self::assertSame('https://covers.openlibrary.org/b/id/1-L.jpg', $book['coverUrl']);
+        self::assertNull($book['coverUrl']);
+        self::assertSame('https://covers.openlibrary.org/b/id/1-L.jpg', $book['fallbackCoverUrl']);
         self::assertSame([], $book['authors']);
         self::assertSame([], $book['categories']);
         self::assertNull($book['isbn13']);

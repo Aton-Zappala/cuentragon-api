@@ -10,7 +10,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Job aparte para que las dependencias de desarrollo no lleguen al vendor que se sube.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, mbstring, pdo_sqlite
+          tools: composer:v2
+          coverage: none
+
+      - name: Instalar dependencias (con desarrollo)
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Ejecutar tests
+        run: composer test
+
   deploy:
+    needs: test
     runs-on: ubuntu-latest
     environment: test
     steps:
